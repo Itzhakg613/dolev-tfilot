@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>זמני תפילות דולב</title>
+<meta name="theme-color" content="#11382f">
+<meta name="description" content="זמני התפילות של דולב – התפילה הבאה, זמני היום וזמני שבת">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תפילות דולב">
+<meta property="og:title" content="זמני תפילות דולב">
+<meta property="og:description" content="התפילה הבאה, זמני היום וזמני שבת – תמיד מעודכן">
+<meta property="og:image" content="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0d1613);--card:light-dark(#ffffff,#16231f);--ink:light-dark(#1b2420,#ecf1ee);--mut:light-dark(#5f6b66,#9fb0a9);--line:light-dark(#e3ddd0,#263632);--g:#11382f;--g2:#1d5446;--acc:#f0892a;--accInk:light-dark(#a8530a,#ffb06a);
+--m:light-dark(#1d6b52,#5fd0a5);--n:light-dark(#2056a8,#86b2ff);--u:light-dark(#8a3d86,#e19be0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16px}html.big{font-size:19px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Assistant,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.t,.big-t{font-family:Rubik,Assistant,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto -60px -90px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#f0892a33,transparent 65%);pointer-events:none}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-size:1.15rem;margin:0;flex:1;font-weight:700}
+.top .d{font-size:.9rem;opacity:.85;text-align:start}
+.ibtn{width:44px;height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:grid;place-items:center;flex:none}
+.hero{margin-top:18px}
+.hero .lbl{font-size:.95rem;opacity:.8}
+.hero .row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.hero .big-t{font-size:clamp(3.2rem,15vw,4.6rem);line-height:1;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.hero .what{font-size:1.35rem;font-weight:700;line-height:1.2}
+.hero .where{font-size:1.05rem;opacity:.9}
+.cd{display:inline-block;margin-top:10px;background:var(--acc);color:#2a1300;font-weight:700;border-radius:999px;padding:4px 14px;font-size:.95rem}
+.after{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.after span{background:#ffffff17;border:1px solid #ffffff26;border-radius:10px;padding:4px 10px;font-size:.9rem}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>זמני תפילות · דולב</h1>
+      <div class="d" id="hdate"></div>
+      <button class="ibtn" id="shareTop" aria-label="שיתוף"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    </div>
+    <div class="hero" id="hero" aria-live="polite">
+      <div class="lbl">התפילה הבאה</div>
+      <div class="row"><div class="big-t" id="hT">--:--</div><div><div class="what" id="hW"></div><div class="where" id="hP"></div></div></div>
+      <span class="cd" id="hC"></span>
+      <div class="after" id="hA"></div>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding-top:16px}
+.view{display:none}.view.on{display:block}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;min-width:64px;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:6px 10px;line-height:1.2}
+.days button b{display:block;font-size:.95rem}.days button small{color:var(--mut);font-size:.8rem}
+.days button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}.days button[aria-pressed=true] small{color:#ffffffbb}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chips button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:4px 14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.banner{border-radius:16px;padding:14px 16px;margin-bottom:14px;background:light-dark(#fff3e6,#2b1d0f);border:1px solid light-dark(#f6cf9f,#5a3a17)}
+.banner h3{margin:0 0 6px;font-size:1.1rem;color:var(--accInk)}
+.strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.strip div{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.strip small{display:block;color:var(--mut);font-size:.85rem}
+.strip b{font:800 1.7rem/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.sec{margin:18px 0 6px;font-size:1rem;color:var(--mut);font-weight:700}
+.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ev{display:grid;grid-template-columns:4.2rem minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .t{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ev .l{font-weight:600}.ev .l small{display:block;color:var(--mut);font-weight:400;font-size:.85rem;line-height:1.3}
+.ev.past{opacity:.42}.ev.nx{background:light-dark(#fff6ec,#2a1e10)}
+.ev.nx .t{color:var(--accInk)}
+.syn{font-size:.82rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1.5px solid currentColor}
+.s-merkazi{color:var(--m)}.s-ner{color:var(--n)}.s-ulpana{color:var(--u)}.s-x{color:var(--mut)}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+</style>
+<main class="wrap">
+<section class="view" id="v-today">
+  <div class="days" id="days" role="group" aria-label="בחירת יום"></div>
+  <div class="chips" id="chips" role="group" aria-label="סינון בית כנסת"></div>
+  <div id="dayBody"></div>
+</section>
+
+<style>
+.parashot{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.parashot button{flex:none;scroll-snap-align:start;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700}
+.parashot button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.shab{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.shab .hd{background:var(--g2);color:#fff;padding:14px 16px}
+.shab .hd h2{margin:0;font-size:1.4rem}.shab .hd small{opacity:.85}
+.cv{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.cv div{padding:12px 16px}.cv div+div{border-inline-start:1px solid var(--line)}
+.cv small{display:block;color:var(--mut)}.cv b{font:800 2rem/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.cv .flame b{color:var(--accInk)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 8px;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:.85rem;color:var(--mut);font-weight:700}
+td:first-child,th:first-child{text-align:start;padding-inline-start:14px}
+td.fav,th.fav{background:light-dark(#eef7f2,#132b24);font-weight:700}
+tr.grp td{background:light-dark(#f3efe5,#111d1a);font-weight:700;font-size:.85rem;color:var(--mut);text-align:start}
+.dash{color:var(--mut)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#2a1300}
+</style>
+<section class="view" id="v-shabbat">
+  <div class="parashot" id="parashot" role="group" aria-label="בחירת שבת"></div>
+  <div id="shabBody"></div>
+</section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:1.1rem}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.fx:first-of-type{border-top:0}.fx b{font-variant-numeric:tabular-nums;text-align:end}.fx small{grid-column:1/-1;color:var(--mut)}
+.mtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-table"><div id="tableBody"></div></section>
+
+<style>
+label.f{display:block;margin:10px 0 4px;font-weight:700}
+select,input[type=date],input[type=text],input[type=password],textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+textarea{min-height:200px;font:13px/1.4 ui-monospace,monospace;direction:ltr}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{color:var(--mut);font-size:.9rem}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;display:block;cursor:pointer}
+.drop:hover{border-color:var(--acc)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.pw{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.err{color:light-dark(#b3261e,#ff8a80);font-weight:600}
+</style>
+<style>
+.msg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.msg.rav{background:light-dark(#f2f7f4,#12241f);border-color:light-dark(#bcd8cb,#2b4a40)}
+.msg .k{font-size:.8rem;font-weight:700;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msg.rav .k{color:var(--m)}
+.msg h3{margin:4px 0 6px;font-size:1.15rem;line-height:1.3}
+.msg .b{white-space:pre-wrap;overflow-wrap:anywhere}
+.msg .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mut);font-size:.85rem}
+.msg .meta a{color:var(--g2);font-weight:700;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.pin{background:var(--acc);color:#2a1300;border-radius:999px;padding:1px 8px;font-size:.75rem}
+.teaser{display:block;text-decoration:none;color:inherit;margin-bottom:14px}
+.teaser .msg{margin:0}.teaser .b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dot{position:absolute;top:6px;inset-inline-end:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#2a1300;font-size:.7rem;display:grid;place-items:center;padding:0 4px}
+</style>
+<section class="view" id="v-news"><div id="newsBody"></div></section>
+
+<section class="view" id="v-more">
+  <div class="card">
+    <h3>ההעדפות שלי</h3>
+    <label class="f" for="favSel">בית הכנסת שלי</label>
+    <select id="favSel"></select>
+    <label class="f">גודל טקסט</label>
+    <div class="seg" id="sizeSeg"><button data-v="n">רגיל</button><button data-v="b">גדול</button></div>
+    <div class="acts"><button class="btn" id="replayOnb">הצג שוב את ההדרכה</button></div>
+  </div>
+  <div class="card">
+    <h3>שתפו עם הקהילה</h3>
+    <p class="note" style="margin:0 0 8px">שלחו את הקישור לקבוצת הוואטסאפ של היישוב — כל אחד יכול לפתוח ולהוסיף למסך הבית.</p>
+    <div class="acts"><button class="btn acc inst hidden">התקנה במכשיר</button><a class="btn wa" id="waApp" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="btn" id="copyApp">העתקת קישור</button></div>
+  </div>
+  <p class="note" id="dataInfo" style="text-align:center"></p>
+  <p class="note" style="text-align:center"><a href="gabbai.html" style="color:inherit">כניסת גבאים</a></p>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;text-decoration:none;color:var(--mut);font-weight:700;font-size:.85rem;min-height:60px}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--g2)}
+:root[data-theme=dark] nav.tabs a[aria-current=page]{color:#7fd8b3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs a[aria-current=page]{color:#7fd8b3}}
+.toast{position:fixed;inset:auto 16px 96px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;z-index:20;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+<nav class="tabs" aria-label="ניווט">
+  <a href="#today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>היום</a>
+  <a href="#shabbat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21V11M16 21V11M6 21h12"/><path d="M8 7c0-1.5 1-2.5 0-4-1 1.5 0 2.5 0 4zM16 7c0-1.5 1-2.5 0-4-1 1.5 0 2.5 0 4z"/></svg>שבת</a>
+  <a href="#news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>הודעות<span class="dot hidden" id="newsDot"></span></a>
+  <a href="#table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M9 9v12M15 9v12"/></svg>לוח מלא</a>
+  <a href="#more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>הגדרות</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.onb{position:fixed;inset:0;z-index:30;background:var(--g);color:#fff;display:flex;flex-direction:column;padding:28px 22px calc(22px + env(safe-area-inset-bottom))}
+.onb .st{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:460px;margin:0 auto;width:100%}
+.onb h2{font-size:clamp(1.9rem,8vw,2.6rem);line-height:1.1;margin:0 0 12px}
+.onb p{font-size:1.1rem;opacity:.9;margin:0 0 18px}
+.onb .ill{font:800 4.5rem/1 Rubik,sans-serif;color:var(--acc);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.onb .opt{display:block;width:100%;text-align:start;min-height:58px;border-radius:16px;border:1.5px solid #ffffff40;background:#ffffff12;color:#fff;padding:10px 16px;margin-bottom:10px;font-weight:700;font-size:1.1rem}
+.onb .opt small{display:block;font-weight:400;opacity:.8;font-size:.9rem}
+.onb .opt[aria-pressed=true]{background:#fff;color:var(--g);border-color:#fff}
+.onb .bar{display:flex;align-items:center;gap:12px;max-width:460px;margin:0 auto;width:100%}
+.onb .dots{flex:1;display:flex;gap:6px}.onb .dots i{width:8px;height:8px;border-radius:9px;background:#ffffff55}.onb .dots i.on{width:22px;background:var(--acc)}
+.onb .skip{background:none;border:0;color:#fff;opacity:.8;min-height:44px;padding:0 8px}
+.onb ol{padding-inline-start:20px;margin:0 0 10px}.onb li{margin-bottom:6px}
+</style>
+<div class="onb hidden" id="onb" role="dialog" aria-modal="true" aria-label="ברוכים הבאים">
+  <div class="st" id="onbStep"></div>
+  <div class="bar"><div class="dots" id="onbDots"></div><button class="skip" id="onbSkip">דילוג</button><button class="btn acc" id="onbNext">המשך</button></div>
+</div>
+
+<script>
+/* ---------- Data transcribed from the Tevet & Shevat 5787 sheets ---------- */
+const SYNS=[
+ {id:'merkazi',name:'המרכזי',full:'בית הכנסת המרכזי'},
+ {id:'ner',name:'נר לרגלי',full:'נר לרגלי · כרמי דולב'},
+ {id:'ulpana',name:'אולפנה',full:'אולפנת דולב'}];
+const ROWS=[
+ {id:'erev',l:'מנחה ערב שבת',p:'מנחה',days:[5]},
+ {id:'sh1',l:'שחרית מניין א׳',p:'שחרית',days:[6]},
+ {id:'shm',l:'שחרית מניין מרכזי',p:'שחרית',days:[6]},
+ {id:'sh3',l:'שחרית מניין שלישי (בית הספר)',p:'שחרית',days:[6]},
+ {id:'mg1',l:'מנחה גדולה א׳',p:'מנחה',days:[6]},
+ {id:'mg2',l:'מנחה גדולה ב׳',p:'מנחה',days:[6]},
+ {id:'avot',l:'אבות ובנים – הורים וילדים',p:'אחר',days:[6]},
+ {id:'mk',l:'מנחה קטנה ביום השבת',p:'מנחה',days:[6]},
+ {id:'wm',l:'מנחה בימי חול',p:'מנחה',days:[0,1,2,3,4]},
+ {id:'wa1',l:'ערבית א׳ בימי חול',p:'ערבית',days:[0,1,2,3,4]},
+ {id:'wa2',l:'ערבית ב׳ בימי חול',p:'ערבית',days:[0,1,2,3,4]},
+ {id:'netz',l:'שחרית בנץ – כולל דולב (ביהמ״ד)',p:'שחרית',days:[0,1,2,3,4,5]}];
+/* ---------- app ---------- */
+{
+const APP_URL=location.protocol.startsWith('http')?location.origin+location.pathname.replace(/index\.html$/,''):'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const PORDER=['שחרית','מנחה','ערבית','אחר'];
+const store={get(k,d){try{const v=localStorage.getItem('dolev.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dolev.'+k,JSON.stringify(v))}catch(e){}}};
+let set=Object.assign({fav:'',filter:'all',big:false,onb:false},store.get('settings',{}));
+const saveSet=()=>store.set('settings',set);
+let DATA=store.get('data',null);
+let sheets=[];let installEvt=null;let selDay=0;let selWeek=null;let tableSheet=null;let tableSyn=null;
+
+/* dates */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const satOf=d=>addD(d,(6-d.getDay()+7)%7);
+const nt=t=>{if(!t)return '';const m=String(t).trim().match(/^(\d{1,2})[:.](\d{2})$/);return m?pad(+m[1])+':'+m[2]:''};
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+/* hebrew date */
+const GL=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],GT=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],GH=['','ק','ר','ש','ת'];
+function gem(n){let s='';n%=1000;while(n>=400){s+='ת';n-=400}if(n>=100){s+=GH[Math.floor(n/100)];n%=100}if(n===15)s+='טו';else if(n===16)s+='טז';else{s+=GT[Math.floor(n/10)]+GL[n%10]}return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
+let hebF,hebM;try{hebF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',year:'numeric',month:'numeric'});hebM=new Intl.DateTimeFormat('he-u-ca-hebrew',{month:'long'})}catch(e){}
+function heb(d){if(!hebF)return{day:0,str:''};try{const p=Object.fromEntries(hebF.formatToParts(d).map(x=>[x.type,x.value]));const day=parseInt(p.day),yr=parseInt(p.year);let mn=hebM.format(d).replace(/^ב/,'');return{day,str:gem(day)+' '+mn+' '+gem(yr)}}catch(e){return{day:0,str:''}}}
+const isRC=d=>{const h=heb(d).day;return h===1||h===30};
+
+/* sheets from data.json; weeks with same date → newest sheet wins */
+function rebuild(){
+  sheets=((DATA&&DATA.sheets)||[]).filter(x=>x&&Array.isArray(x.weeks)&&x.weeks.length).map(x=>Object.assign({syns:SYNS,rows:ROWS,fixed:[],special:[]},x)).sort((a,b)=>(a.from||a.weeks[0].date).localeCompare(b.from||b.weeks[0].date));
+}
+function allSyns(){const m=new Map();sheets.forEach(s=>s.syns.forEach(x=>{if(!m.has(x.id))m.set(x.id,x)}));SYNS.forEach(x=>{if(!m.has(x.id))m.set(x.id,x)});return [...m.values()]}
+const synName=id=>allSyns().find(s=>s.id===id)?.name||'';
+function weekFor(d){const k=ymd(satOf(d));let hit=null;sheets.forEach(s=>s.weeks.forEach(w=>{if(w.date===k&&(!hit||(s.updated||'')>=(hit.s.updated||'')))hit={w,s}}));return hit}
+function sheetFor(d){const k=ymd(d);let best=null;sheets.forEach(s=>{const f=s.from||s.weeks[0]?.date;if(f&&f<=k&&(!best||f>=(best.from||best.weeks[0].date)))best=s});return best||sheets[0]}
+function allWeeks(){const m=new Map();sheets.forEach(s=>s.weeks.forEach(w=>m.set(w.date,{w,s})));return [...m.values()].sort((a,b)=>a.w.date.localeCompare(b.w.date))}
+
+/* build the event list for a date */
+function eventsFor(d){
+  const dow=d.getDay(),key=ymd(d),out=[],seen=new Set();
+  const wk=weekFor(d),sh=sheetFor(d);
+  const sp=sheets.flatMap(s=>s.special||[]).find(x=>x.date===key);
+  const hide=new Set(sp?.hide||[]);
+  const add=(t,p,l,syn,note,kind)=>{t=nt(t);if(!t)return;const k=p+'|'+syn+'|'+t;if(seen.has(k))return;seen.add(k);out.push({t,p,l,syn,note,kind})};
+  if(wk){
+    const syns=wk.s.syns;
+    wk.s.rows.forEach(r=>{if(!r.days.includes(dow)||hide.has(r.id))return;const v=wk.w.t[r.id]||[];syns.forEach((s,i)=>{if(!hide.has(r.id+':'+s.id))add(v[i],r.p,r.l,s.id)})});
+    if(dow===5)add(wk.w.candles,'זמן','הדלקת נרות',null,'','candle');
+    if(dow===6)add(wk.w.havdala,'זמן','צאת השבת',null,'','havdala');
+  }
+  if(sh){const rc=isRC(d);(sh.fixed||[]).forEach(f=>{if(!f.days.includes(dow)||hide.has(f.id))return;
+    let ts=f.times||[],note=f.note||'';
+    if(rc&&f.rc&&(!f.rcDays||f.rcDays.includes(dow))){ts=[f.rc];note='ראש חודש'}
+    else if(f.monthu&&(dow===1||dow===4)){ts=[f.monthu];note='שני וחמישי'}
+    ts.forEach(t=>add(t,f.p,f.l,f.syn,note))})}
+  return {list:out.sort((a,b)=>mins(a.t)-mins(b.t)),wk,sp,hasData:!!wk};
+}
+const pass=e=>set.filter==='all'||!e.syn||e.syn===set.filter;
+
+/* ---------- hero: next prayer ---------- */
+function upcoming(n){const now=new Date(),res=[];for(let i=0;i<8&&res.length<n;i++){const d=addD(today(),i);eventsFor(d).list.filter(e=>e.p!=='זמן'&&e.kind!=='candle'&&pass(e)).forEach(e=>{const at=new Date(d);at.setHours(...e.t.split(':').map(Number));if(at>now&&res.length<n)res.push({...e,at,d})})}return res}
+function fmtLeft(ms){const m=Math.round(ms/60000);if(m<1)return 'עכשיו';if(m<60)return 'בעוד '+m+' דק׳';const h=Math.floor(m/60),r=m%60;return 'בעוד '+(h===1?'שעה':h===2?'שעתיים':h+' שעות')+(r?' ו־'+r+' דק׳':'')}
+function dayWord(d){const t=today(),diff=Math.round((d-t)/864e5);return diff===0?'היום':diff===1?'מחר':'יום '+DN[d.getDay()]}
+function renderHero(){
+  const h=heb(new Date());$('hdate').textContent=h.str||'';
+  const up=upcoming(4);
+  if(!up.length){$('hT').textContent='--:--';$('hW').textContent='אין זמנים קרובים';$('hP').textContent='ייתכן שהלו״ז לשבוע הזה טרם עודכן';$('hC').textContent='';$('hA').innerHTML='';return}
+  const e=up[0];$('hT').textContent=e.t;$('hW').textContent=e.l;
+  $('hP').textContent=(e.syn?(allSyns().find(s=>s.id===e.syn)?.full||''):'')+(e.note?' · '+e.note:'');
+  const left=e.at-new Date();$('hC').textContent=ymd(e.d)===ymd(today())?fmtLeft(left):dayWord(e.d)+(left<864e5?' · '+fmtLeft(left):'');
+  $('hA').innerHTML=up.slice(1).map(x=>'<span>'+esc(x.t)+' · '+esc(x.l.replace(/ בימי חול$/,''))+(x.syn?' · '+esc(synName(x.syn)):'')+'</span>').join('');
+}
+
+/* ---------- today view ---------- */
+function renderDays(){
+  $('days').innerHTML=Array.from({length:8},(_,i)=>{const d=addD(today(),i);return '<button aria-pressed="'+(i===selDay)+'" data-i="'+i+'"><b>'+(i===0?'היום':i===1?'מחר':DN[d.getDay()])+'</b><small>'+d.getDate()+'.'+(d.getMonth()+1)+'</small></button>'}).join('');
+}
+function renderChips(el,cur,withAll){el.innerHTML=(withAll?['all']:[]).concat(allSyns().map(s=>s.id)).map(id=>'<button data-s="'+esc(id)+'" aria-pressed="'+(cur===id)+'">'+(id==='all'?'כל בתי הכנסת':esc(synName(id)))+(id===set.fav?' ★':'')+'</button>').join('')}
+const badge=id=>id?'<span class="syn s-'+(['merkazi','ner','ulpana'].includes(id)?id:'x')+'">'+esc(synName(id))+'</span>':'<span></span>';
+function evRow(e,past,nx){return '<div class="ev'+(past?' past':'')+(nx?' nx':'')+'"><span class="t">'+esc(e.t)+'</span><span class="l">'+esc(e.l)+(e.note?'<small>'+esc(e.note)+'</small>':'')+'</span>'+badge(e.syn)+'</div>'}
+function renderDay(){
+  renderDays();renderChips($('chips'),set.filter,true);
+  const d=addD(today(),selDay),{list,wk,sp,hasData}=eventsFor(d),isToday=selDay===0;
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  const nxt=isToday?list.find(e=>pass(e)&&e.p!=='זמן'&&mins(e.t)>nowM):null;
+  let h=(isToday?newsTeaser():'')+'<p class="note" style="margin:0 0 10px">יום '+DN[d.getDay()]+' · '+esc(heb(d).str)+(wk?' · שבוע פרשת '+esc(wk.w.parasha):'')+(isRC(d)?' · <b>ראש חודש</b>':'')+'</p>';
+  if(sp){h+='<div class="banner"><h3>'+esc(sp.title)+'</h3><div class="list">'+sp.items.flatMap(it=>it.all?[{t:nt(it.all),l:it.l,note:it.note,syn:null}]:Object.entries(it.t||{}).flatMap(([s,ts])=>ts.map(t=>({t:nt(t),l:it.l,note:it.note,syn:s})))).filter(e=>e.t&&pass(e)).sort((a,b)=>mins(a.t)-mins(b.t)).map(e=>evRow(e,isToday&&mins(e.t)<nowM)).join('')+'</div></div>'}
+  const tm=list.filter(e=>e.p==='זמן');
+  if(tm.length)h+='<div class="strip">'+tm.map(e=>'<div><small>'+esc(e.l)+'</small><b>'+esc(e.t)+'</b></div>').join('')+'</div>';
+  if(!hasData)h+='<div class="banner"><h3>הלו״ז לשבוע הזה עוד לא עודכן</h3>מוצגים רק הזמנים הקבועים. בקרוב יעלה הדף החדש.</div>';
+  PORDER.forEach(p=>{const g=list.filter(e=>e.p===p&&pass(e));if(!g.length)return;h+='<div class="sec">'+(p==='אחר'?'מוצאי שבת':p)+'</div><div class="list">'+g.map(e=>evRow(e,isToday&&mins(e.t)<nowM,e===nxt)).join('')+'</div>'});
+  if(!list.some(pass)&&!sp)h+='<div class="list"><div class="empty">אין תפילות להצגה ביום הזה'+(set.filter!=='all'?' בבית הכנסת שנבחר':'')+'</div></div>';
+  h+='<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink(dayText(d))+'">שליחת זמני '+(isToday?'היום':'היום הזה')+' בוואטסאפ</a><button class="btn" data-copy="day">העתקה</button>'+(navigator.share?'<button class="btn" data-ns="day">שיתוף…</button>':'')+'</div>';
+  $('dayBody').innerHTML=h;
+}
+
+/* ---------- shabbat view ---------- */
+function curWeekIdx(ws){const k=ymd(satOf(today()));let i=ws.findIndex(x=>x.w.date>=k);return i<0?ws.length-1:i}
+function renderShabbat(){
+  const ws=allWeeks();if(!ws.length){$('shabBody').innerHTML='<div class="empty">אין נתונים</div>';return}
+  if(selWeek==null||!ws.some(x=>x.w.date===selWeek))selWeek=ws[curWeekIdx(ws)].w.date;
+  $('parashot').innerHTML=ws.map(x=>'<button data-w="'+x.w.date+'" aria-pressed="'+(x.w.date===selWeek)+'">'+esc(x.w.parasha)+'</button>').join('');
+  const {w,s}=ws.find(x=>x.w.date===selWeek),sat=parse(w.date),fri=addD(sat,-1);
+  const grp=r=>r.days.includes(5)?'ערב שבת':r.p==='שחרית'?'שבת בבוקר':r.p==='אחר'?'מוצאי שבת':'שבת אחר הצהריים',GO=['ערב שבת','שבת בבוקר','שבת אחר הצהריים','מוצאי שבת'];
+  const rows=s.rows.filter(r=>r.days.length&&r.days.every(d=>d>=5)).map((r,i)=>[r,i]).sort((a,b)=>GO.indexOf(grp(a[0]))-GO.indexOf(grp(b[0]))||a[1]-b[1]).map(x=>x[0]);
+  let last='',body='';
+  rows.forEach(r=>{const v=w.t[r.id]||[];if(!v.some(Boolean))return;const g=grp(r);if(g!==last){body+='<tr class="grp"><td colspan="'+(s.syns.length+1)+'">'+g+'</td></tr>';last=g}
+    body+='<tr><td>'+esc(r.l)+'</td>'+s.syns.map((x,i)=>'<td class="'+(x.id===set.fav?'fav':'')+'">'+(nt(v[i])?esc(nt(v[i])):'<span class="dash">–</span>')+'</td>').join('')+'</tr>'});
+  $('shabBody').innerHTML='<div class="shab"><div class="hd"><h2>פרשת '+esc(w.parasha)+'</h2><small>'+esc(heb(sat).str)+' · '+sat.getDate()+'.'+(sat.getMonth()+1)+'.'+sat.getFullYear()+'</small></div>'+
+   '<div class="cv"><div class="flame"><small>הדלקת נרות · שישי</small><b>'+esc(nt(w.candles)||'–')+'</b></div><div><small>צאת השבת</small><b>'+esc(nt(w.havdala)||'–')+'</b></div></div>'+
+   '<div class="scroll"><table><thead><tr><th></th>'+s.syns.map(x=>'<th class="'+(x.id===set.fav?'fav':'')+'">'+esc(x.name)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div>'+
+   '<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink(shabText(w,s))+'">שליחת זמני השבת בוואטסאפ</a><button class="btn" data-copy="shab">העתקה</button>'+(navigator.share?'<button class="btn" data-ns="shab">שיתוף…</button>':'')+'</div>';
+  const b=$('parashot').querySelector('[aria-pressed=true]');b&&b.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+/* ---------- full table ---------- */
+function renderTable(){
+  if(!tableSheet||!sheets.some(s=>s.id===tableSheet))tableSheet=(sheetFor(today())||sheets[0]).id;
+  const s=sheets.find(x=>x.id===tableSheet);tableSyn=tableSyn||set.fav||s.syns[0].id;
+  const si=Math.max(0,s.syns.findIndex(x=>x.id===tableSyn));
+  let h='<div class="mtabs">'+sheets.map(x=>'<button class="btn'+(x.id===tableSheet?' pri':'')+'" data-sheet="'+esc(x.id)+'">'+esc(x.title)+'</button>').join('')+'</div>';
+  h+='<div class="chips" id="tchips"></div>';
+  h+='<div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table><thead><tr><th>'+esc(s.syns[si].name)+'</th>'+s.weeks.map(w=>'<th>'+esc(w.parasha)+'</th>').join('')+'</tr></thead><tbody>'+
+   '<tr><td>הדלקת נרות</td>'+s.weeks.map(w=>'<td><b>'+esc(nt(w.candles))+'</b></td>').join('')+'</tr><tr><td>צאת השבת</td>'+s.weeks.map(w=>'<td><b>'+esc(nt(w.havdala))+'</b></td>').join('')+'</tr>'+
+   s.rows.map(r=>{const vals=s.weeks.map(w=>nt((w.t[r.id]||[])[si]));if(!vals.some(Boolean))return '';return '<tr><td>'+esc(r.l)+'</td>'+vals.map(v=>'<td>'+(v?esc(v):'<span class="dash">–</span>')+'</td>').join('')+'</tr>'}).join('')+
+   '</tbody></table></div><p class="note" style="margin:8px 14px">זמני מנחה וערבית בימי חול חלים בשבוע שלפני השבת של אותה פרשה.</p></div>';
+  if(s.fixed?.length){h+='<div class="card"><h3>זמנים קבועים בימות החול</h3>'+s.fixed.map(f=>{const ex=[f.monthu?'שני וחמישי '+f.monthu:'',f.rc?'ראש חודש '+f.rc:''].filter(Boolean).join(' · ');return '<div class="fx"><span>'+esc(f.l)+' · '+esc(synName(f.syn))+'</span><b>'+esc((f.times||[]).map(nt).join(', ')||'–')+'</b>'+((f.note||ex)?'<small>'+esc([ex,f.note].filter(Boolean).join(' · '))+'</small>':'')+'</div>'}).join('')+'</div>'}
+  (s.special||[]).forEach(sp=>{const d=parse(sp.date);h+='<div class="card"><h3>'+esc(sp.title)+' · יום '+DN[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'</h3>'+sp.items.map(it=>'<div class="fx"><span>'+esc(it.l)+(it.note?' <span class="note">('+esc(it.note)+')</span>':'')+'</span><b>'+esc(it.all?nt(it.all):Object.entries(it.t||{}).map(([k,v])=>synName(k)+' '+v.map(nt).join(', ')).join(' · '))+'</b></div>').join('')+'</div>'});
+  $('tableBody').innerHTML=h;renderChips($('tchips'),s.syns[si].id,false);
+}
+
+/* ---------- share ---------- */
+const link=()=>APP_URL?'\n\nכל הזמנים באפליקציה: '+APP_URL:'';
+const waLink=t=>'https://wa.me/?text='+encodeURIComponent(t);
+function dayText(d){const {list,sp}=eventsFor(d);let t='🕍 זמני תפילות בדולב – יום '+DN[d.getDay()]+' '+heb(d).str+'\n';if(sp)t+='\n*'+sp.title+'*\n'+sp.items.map(it=>'• '+it.l+': '+(it.all?nt(it.all):Object.entries(it.t||{}).map(([k,v])=>synName(k)+' '+v.map(nt).join(', ')).join(' | '))).join('\n')+'\n';
+  PORDER.concat('זמן').forEach(p=>{const g=list.filter(e=>e.p===p&&pass(e));if(!g.length)return;t+='\n*'+(p==='זמן'?'זמני השבת':p==='אחר'?'מוצאי שבת':p)+'*\n'+g.map(e=>'• '+e.t+' '+e.l+(e.syn?' – '+synName(e.syn):'')+(e.note?' ('+e.note+')':'')).join('\n')+'\n'});return t.trim()+link()}
+function shabText(w,s){let t='🕯️ שבת פרשת '+w.parasha+' – דולב\nהדלקת נרות '+nt(w.candles)+' | צאת השבת '+nt(w.havdala)+'\n';
+  s.rows.filter(r=>r.days.length&&r.days.every(d=>d>=5)).forEach(r=>{const v=w.t[r.id]||[];const parts=s.syns.map((x,i)=>nt(v[i])?x.name+' '+nt(v[i]):'').filter(Boolean);if(parts.length)t+='\n• '+r.l+': '+parts.join(' | ')});return t+link()}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('הועתק ✓')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'הועתק ✓':'לא ניתן להעתיק במכשיר הזה')}}
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+const appText=()=>'זמני התפילות של דולב – התפילה הבאה, זמני היום וזמני שבת, תמיד מעודכן 🙏'+(APP_URL?'\n'+APP_URL:'');
+
+/* ---------- settings ---------- */
+function renderMore(){
+  $('favSel').innerHTML='<option value="">כל בתי הכנסת (ללא העדפה)</option>'+allSyns().map(s=>'<option value="'+esc(s.id)+'"'+(s.id===set.fav?' selected':'')+'>'+esc(s.full)+'</option>').join('');
+  [...$('sizeSeg').children].forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='b')===!!set.big)));
+  $('waApp').href=waLink(appText());$('copyApp').classList.toggle('hidden',!APP_URL);
+  const last=DATA?.updated||sheets.map(s=>s.updated||'').sort().pop();const lw=allWeeks().pop();
+  $('dataInfo').textContent='עודכן לאחרונה: '+(last?last.split('-').reverse().join('.'):'–')+(lw?' · הלו״ז כולל עד שבת פרשת '+lw.w.parasha:'');
+  
+}
+
+/* ---------- onboarding ---------- */
+let ob=0;
+const OB=[
+ ()=>'<div class="ill">16:25</div><h2>כל זמני התפילות של דולב, בכף היד</h2><p>התפילה הבאה מופיעה מיד כשפותחים — עם ספירה לאחור. בלי לחפש בדף על לוח המודעות.</p>',
+ ()=>'<h2>איפה אתה מתפלל בדרך כלל?</h2><p>נדגיש לך את בית הכנסת שלך. אפשר לשנות בכל רגע בהגדרות.</p>'+allSyns().map(s=>'<button class="opt" data-fav="'+esc(s.id)+'" aria-pressed="'+(set.fav===s.id)+'">'+esc(s.name)+'<small>'+esc(s.full)+'</small></button>').join('')+'<button class="opt" data-fav="" aria-pressed="'+(set.fav==='')+'">בכמה מקומות<small>הצג את כולם</small></button>',
+ ()=>'<h2>שומרים על המסך ומשתפים</h2><ol><li><b>אייפון:</b> בספארי לוחצים על כפתור השיתוף ← „הוספה למסך הבית״.</li><li><b>אנדרואיד:</b> בכרום לוחצים על ⋮ ← „הוספה למסך הבית״.</li><li>בכל מסך יש כפתור <b>וואטסאפ</b> לשליחת הזמנים לחברים ולמשפחה.</li></ol><button class="btn acc inst'+(installEvt?'':' hidden')+'">התקנה עכשיו</button>'];
+function renderOnb(){$('onbStep').innerHTML=OB[ob]();$('onbDots').innerHTML=OB.map((_,i)=>'<i class="'+(i===ob?'on':'')+'"></i>').join('');$('onbNext').textContent=ob===OB.length-1?'בואו נתחיל':'המשך'}
+function openOnb(){ob=0;$('onb').classList.remove('hidden');renderOnb();$('onbNext').focus()}
+function closeOnb(){$('onb').classList.add('hidden');set.onb=true;if(set.fav)set.filter='all';saveSet();renderAll()}
+
+/* ---------- announcements ---------- */
+const KIND={rav:'דבר הרב',gabbaim:'הודעת הגבאים'};
+function fmtD(iso){const d=new Date(iso);return isNaN(d)?'':heb(d).str+' · '+d.getDate()+'.'+(d.getMonth()+1)}
+function msgCard(m,teaser){return '<article class="msg'+(m.kind==='rav'?' rav':'')+'"><div class="k">'+esc(KIND[m.kind]||KIND.gabbaim)+(m.pinned?'<span class="pin">נעוץ</span>':'')+'</div>'+(m.title?'<h3>'+esc(m.title)+'</h3>':'')+'<div class="b">'+esc(m.body)+'</div>'+(teaser?'':'<div class="meta"><span>'+esc(fmtD(m.created_at))+'</span><a target="_blank" rel="noopener" href="'+waLink((KIND[m.kind]||'')+(m.title?' – '+m.title:'')+'\n\n'+m.body+link())+'">שליחה בוואטסאפ</a></div>')+'</article>'}
+const activeMsgs=()=>{const k=ymd(today());return MSGS.filter(m=>(!m.starts||m.starts<=k)&&(!m.expires||m.expires>=k))};
+function unseen(){const seen=store.get('seenMsg','');return activeMsgs().filter(m=>m.created_at>seen).length}
+function renderDot(){const n=unseen(),el=$('newsDot');el.textContent=n;el.classList.toggle('hidden',!n||location.hash==='#news')}
+function renderNews(){const ms=activeMsgs(),rav=ms.filter(m=>m.kind==='rav'),gab=ms.filter(m=>m.kind!=='rav');
+  let h='';if(rav.length)h+='<div class="sec" style="margin-top:0">דבר הרב</div>'+rav.map(m=>msgCard(m)).join('');
+  h+='<div class="sec"'+(rav.length?'':' style="margin-top:0"')+'>הודעות הגבאים</div>'+(gab.length?gab.map(m=>msgCard(m)).join(''):'<div class="list"><div class="empty">אין הודעות כרגע</div></div>');
+  $('newsBody').innerHTML=h;if(ms.length)store.set('seenMsg',ms.map(m=>m.created_at).sort().pop());renderDot()}
+function newsTeaser(){const ms=activeMsgs();if(!ms.length)return '';const m=ms.find(x=>x.pinned)||ms.find(x=>x.kind==='rav')||ms[0];return '<a class="teaser" href="#news">'+msgCard(m,true)+(ms.length>1?'<p class="note" style="margin:6px 4px 0">ועוד '+(ms.length-1)+' הודעות ←</p>':'')+'</a>'}
+
+/* ---------- routing ---------- */
+const VIEWS=['today','shabbat','news','table','more'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});renderView(v)}
+function renderView(v){if(v==='today')renderDay();else if(v==='shabbat')renderShabbat();else if(v==='table')renderTable();else if(v==='news')renderNews();else renderMore()}
+function renderAll(){document.documentElement.classList.toggle('big',!!set.big);rebuild();renderHero();route();renderDot()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;
+  if(b.closest('#days')&&b.dataset.i){selDay=+b.dataset.i;renderDay()}
+  else if(b.closest('#chips')&&b.dataset.s){set.filter=b.dataset.s;saveSet();renderDay();renderHero()}
+  else if(b.closest('#tchips')&&b.dataset.s){tableSyn=b.dataset.s;renderTable()}
+  else if(b.dataset.sheet){tableSheet=b.dataset.sheet;renderTable()}
+  else if(b.dataset.w){selWeek=b.dataset.w;renderShabbat()}
+  else if(b.dataset.ns==='day')nshare(dayText(addD(today(),selDay)));
+  else if(b.dataset.ns==='shab'){const x=allWeeks().find(x=>x.w.date===selWeek);x&&nshare(shabText(x.w,x.s))}
+  else if(b.dataset.copy==='day')copy(dayText(addD(today(),selDay)));
+  else if(b.dataset.copy==='shab'){const x=allWeeks().find(x=>x.w.date===selWeek);x&&copy(shabText(x.w,x.s))}
+  else if(b.dataset.fav!=null&&b.closest('#onb')){set.fav=b.dataset.fav;saveSet();renderOnb()}
+  else if(b.closest('#sizeSeg')){set.big=b.dataset.v==='b';saveSet();renderAll()}
+});
+$('onbNext').onclick=()=>{if(ob<OB.length-1){ob++;renderOnb()}else closeOnb()};
+$('onbSkip').onclick=closeOnb;
+$('replayOnb').onclick=openOnb;
+$('favSel').onchange=e=>{set.fav=e.target.value;saveSet();renderAll()};
+async function nshare(text){if(navigator.share){try{await navigator.share({title:'זמני תפילות דולב',text});return true}catch(e){return e.name==='AbortError'}}return false}
+$('shareTop').onclick=async()=>{if(!(await nshare(appText()))){location.hash='#more';setTimeout(()=>$('waApp').focus(),50)}};
+$('copyApp').onclick=()=>copy(appText());
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('onb').classList.contains('hidden'))closeOnb()});
+setInterval(()=>{renderHero();if($('v-today').classList.contains('on')&&selDay===0)renderDay()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
+
+/* ---------- data loading (data.json, cached for offline) ---------- */
+const SB_URL='https://zlmgfylxlwybbdqhcbfo.supabase.co',SB_KEY='sb_publishable_85zayzxeSDePDzM3mkzq8Q_iiFH9keV';
+const sbGet=p=>fetch(SB_URL+'/rest/v1/'+p,{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+let MSGS=store.get('msgs',[]);
+async function loadData(){
+  const [base,rows,msgs]=await Promise.allSettled([fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),sbGet('dolev_sheets?select=id,data,updated_at'),sbGet('dolev_messages?select=id,kind,title,body,pinned,starts,expires,created_at&order=pinned.desc,created_at.desc&limit=50')]);
+  if(msgs.status==='fulfilled'){MSGS=msgs.value;store.set('msgs',MSGS)}
+  if(base.status==='fulfilled'||rows.status==='fulfilled'){
+    const by=new Map();((base.value&&base.value.sheets)||(DATA&&DATA.sheets)||[]).forEach(x=>by.set(x.id,x));
+    let up=base.value?.updated||'';
+    if(rows.status==='fulfilled')rows.value.forEach(r=>{if(r.data&&Array.isArray(r.data.weeks)){by.set(r.id,r.data);const u=(r.updated_at||'').slice(0,10);if(u>up)up=u}});
+    DATA={updated:up,sheets:[...by.values()]};store.set('data',DATA);
+  }
+  if(!DATA){$('dayBody').innerHTML='<div class="list"><div class="empty">אין חיבור לאינטרנט. פתחו פעם אחת עם חיבור כדי לשמור את הזמנים במכשיר.</div></div>';return}
+  renderAll();
+}
+renderAll();
+if(!set.onb)openOnb();
+loadData();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadData()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;document.querySelectorAll('.inst').forEach(b=>b.classList.remove('hidden'))});
+document.addEventListener('click',async e=>{if(!e.target.closest('.inst')||!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(_){}installEvt=null;document.querySelectorAll('.inst').forEach(b=>b.classList.add('hidden'))});
+
+
+}
+</script>
+</body>
+</html>

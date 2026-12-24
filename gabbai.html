@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ניהול · זמני תפילות דולב</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#11382f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0d1613);--card:light-dark(#ffffff,#16231f);--ink:light-dark(#1b2420,#ecf1ee);--mut:light-dark(#5f6b66,#9fb0a9);--line:light-dark(#e3ddd0,#263632);--g:#11382f;--g2:#1d5446;--acc:#f0892a;--m:light-dark(#1d6b52,#5fd0a5);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+h1,h2,h3{font-family:Rubik,Assistant,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}.hidden{display:none!important}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--g);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 16px}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.3rem;flex:1}
+header a,header button{color:#fff;background:#ffffff17;border:1px solid #ffffff33;border-radius:12px;min-height:44px;padding:6px 14px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center}
+#who{font-size:.9rem;opacity:.85;width:100%}
+</style>
+<header><div class="wrap"><h1>ניהול זמני התפילות · דולב</h1><a href="./">לאפליקציה ←</a><button id="logout" class="hidden">יציאה</button><div id="who"></div></div></header>
+
+<style>
+main{padding-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:1.2rem}
+label.f{display:block;margin:12px 0 4px;font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+textarea{min-height:140px;resize:vertical}
+textarea.code,#draftJson{font:13px/1.4 ui-monospace,monospace;direction:ltr;min-height:260px}
+.btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:8px 18px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn.acc{background:var(--acc);border-color:var(--acc);color:#2a1300}.btn.sm{min-height:38px;padding:4px 12px;font-size:.9rem}
+.btn:disabled{opacity:.5}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{color:var(--mut);font-size:.92rem}.err{color:var(--bad);font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:46px;border:0;background:var(--card);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px}.chk input{width:22px;height:22px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{min-height:46px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:6px 18px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.toast{position:fixed;inset:auto 16px 24px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center;font-weight:700;z-index:20;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:none}
+</style>
+<main class="wrap">
+<section id="sLoading" class="card"><p class="note">טוען…</p></section>
+
+<section id="sLogin" class="card hidden" style="max-width:460px;margin-inline:auto">
+  <h2>כניסת גבאים</h2>
+  <p class="note">הדף הזה מיועד לגבאים ולרב בלבד. המתפללים רואים את הזמנים באפליקציה הרגילה.</p>
+  <form id="loginForm">
+    <label class="f" for="lEmail">אימייל</label><input type="email" id="lEmail" autocomplete="email" required dir="ltr">
+    <label class="f" for="lPass">סיסמה</label><input type="password" id="lPass" autocomplete="current-password" required minlength="6" dir="ltr">
+    <div class="acts"><button class="btn pri" type="submit">כניסה</button><button class="btn" type="button" id="signup">הרשמה בפעם הראשונה</button><button class="btn sm" type="button" id="forgot">שכחתי סיסמה</button></div>
+  </form>
+  <p id="loginMsg" class="note"></p>
+</section>
+
+<section id="sReset" class="card hidden" style="max-width:460px;margin-inline:auto">
+  <h2>סיסמה חדשה</h2>
+  <form id="resetForm"><label class="f" for="nPass">סיסמה חדשה</label><input type="password" id="nPass" autocomplete="new-password" minlength="6" required dir="ltr"><div class="acts"><button class="btn pri" type="submit">שמירה</button></div></form>
+</section>
+
+<section id="sPending" class="card hidden" style="max-width:520px;margin-inline:auto">
+  <h2>החשבון ממתין לאישור</h2>
+  <p>נכנסת בהצלחה, אבל החשבון עוד לא הוגדר כגבאי. שלחו למנהל האפליקציה את כתובת המייל שלכם כדי שיוסיף אתכם:</p>
+  <p style="font-weight:700;direction:ltr;text-align:end" id="pendEmail"></p>
+  <div class="acts"><button class="btn" id="recheck">בדיקה שוב</button></div>
+</section>
+
+<section id="sApp" class="hidden">
+  <div class="tabs" id="tabs">
+    <button data-t="msgs" aria-pressed="true">הודעות</button>
+    <button data-t="sched" aria-pressed="false">עריכת הלו״ז</button>
+    <button data-t="upload" aria-pressed="false">עדכון מתמונה / PDF</button>
+    <button data-t="team" aria-pressed="false" class="hidden" id="teamTab">גבאים</button>
+  </div>
+
+<style>
+.ml{display:grid;gap:10px}
+.mi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.mi .k{font-size:.82rem;font-weight:700;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mi .k .rav{color:var(--m)}
+.mi h3{margin:4px 0;font-size:1.05rem}.mi .b{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.st{border-radius:999px;padding:1px 9px;font-size:.75rem;border:1px solid currentColor}
+.st.on{color:var(--m)}.st.off{color:var(--mut)}.st.fut{color:#b56a12}
+</style>
+  <div id="tMsgs">
+    <div class="card">
+      <h2 id="mFormTitle">הודעה חדשה</h2>
+      <form id="mForm">
+        <div class="seg" id="mKind" role="group" aria-label="סוג ההודעה"><button type="button" data-k="gabbaim" aria-pressed="true">הודעת הגבאים</button><button type="button" data-k="rav" aria-pressed="false">דבר הרב</button></div>
+        <label class="f" for="mTitle">כותרת (לא חובה)</label><input type="text" id="mTitle" maxlength="140">
+        <label class="f" for="mBody">תוכן ההודעה</label><textarea id="mBody" maxlength="5000" required></textarea>
+        <div class="row2">
+          <div><label class="f" for="mStart">להציג מתאריך</label><input type="date" id="mStart"></div>
+          <div><label class="f" for="mEnd">עד תאריך (לא חובה)</label><input type="date" id="mEnd"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="mPin"> לנעוץ בראש האפליקציה</label>
+        <div class="acts"><button class="btn pri" type="submit" id="mSave">פרסום ההודעה</button><button class="btn" type="button" id="mReset">ניקוי</button></div>
+      </form>
+    </div>
+    <div class="card"><h2>כל ההודעות</h2><div class="ml" id="mList"><p class="note">טוען…</p></div></div>
+  </div>
+
+<style>
+.grid td,.grid th{padding:4px;border-top:1px solid var(--line);text-align:center;vertical-align:middle}
+.grid td:first-child,.grid th:first-child{text-align:start;min-width:9.5rem;font-size:.9rem;position:sticky;inset-inline-start:0;background:var(--card);z-index:1}
+.grid input{width:4.6rem;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:16px;font-variant-numeric:tabular-nums;padding:2px}
+.grid input.p{width:6.2rem;font-weight:700}.grid input[type=date]{width:8.6rem;font-size:14px}
+.grid input.bad{border-color:var(--bad);background:light-dark(#fdecea,#3a1512)}
+.grid tr.sh td{background:light-dark(#fff6ec,#2a1e10)}
+table{border-collapse:collapse}
+.fxr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) repeat(2,minmax(0,1fr)) auto;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.fxr input{min-height:42px;font-size:15px}
+@media(max-width:640px){.fxr{grid-template-columns:1fr 1fr}.fxr .wide{grid-column:1/-1}}
+.savebar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;z-index:5}
+</style>
+  <div id="tSched" class="hidden">
+    <div class="card">
+      <h2>עריכת הלו״ז</h2>
+      <div class="row2">
+        <div><label class="f" for="sSheet">חודש</label><select id="sSheet"></select></div>
+        <div><label class="f">בית כנסת</label><div class="seg" id="sSyn"></div></div>
+      </div>
+      <p class="note">כל שינוי נשמר רק אחרי לחיצה על „שמירה ופרסום״. הדלקת נרות וצאת השבת משותפים לכל בתי הכנסת.</p>
+      <div class="scroll" style="margin-top:10px"><table class="grid" id="sGrid"></table></div>
+      <div class="acts"><button class="btn sm" id="addWeek">+ הוספת שבת</button></div>
+    </div>
+    <div class="card"><h2>זמנים קבועים בימות החול</h2><p class="note">כמה שעות מפרידים בפסיק. „שני וחמישי״ ו„ראש חודש״ הם זמנים חלופיים לאותו מניין.</p><div id="sFixed"></div><div class="acts"><button class="btn sm" id="addFixed">+ הוספת זמן קבוע</button></div></div>
+    <details class="card"><summary class="btn sm">עריכה מתקדמת (ימים מיוחדים, שורות, הכל)</summary><textarea class="code" id="sJson" aria-label="JSON"></textarea><div class="acts"><button class="btn" id="sApplyJson">החלת השינויים</button></div></details>
+    <div class="acts"><button class="btn sm" id="sDelete">מחיקת החודש מהשרת</button></div>
+    <div class="savebar"><span class="note" id="dirty"></span><button class="btn acc" id="sSave">שמירה ופרסום</button></div>
+  </div>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center;display:block;cursor:pointer;background:var(--bg)}
+.drop:hover{border-color:var(--acc)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.pw{display:grid;grid-template-columns:9rem minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+#upPreview th,#upPreview td{padding:6px;border-top:1px solid var(--line);text-align:center;font-size:.9rem}
+#upPreview td:first-child{text-align:start}
+</style>
+  <div id="tUpload" class="hidden">
+    <div class="card">
+      <h2>עדכון מצילום או PDF</h2>
+      <p class="note">צלמו את דף הזמנים של החודש החדש (גם הפוך או עקום) או העלו את קובץ ה-PDF. הזמנים יזוהו אוטומטית, ואחרי בדיקה תוכלו לפרסם ולתקן בעריכת הלו״ז.</p>
+      <label class="drop" for="upFile"><b>📄 בחירת תמונות או PDF</b><br><span class="note">אפשר כמה תמונות יחד</span></label>
+      <input type="file" id="upFile" accept="image/*,application/pdf" multiple class="hidden">
+      <div id="upStatus"></div>
+    </div>
+    <div id="upPreview"></div>
+  </div>
+
+  <div id="tTeam" class="hidden">
+    <div class="card">
+      <h2>הוספת גבאי</h2>
+      <p class="note">הגבאי נרשם קודם בדף הזה („הרשמה בפעם הראשונה״), ואז מוסיפים אותו כאן לפי המייל.</p>
+      <form id="gForm">
+        <div class="row2">
+          <div><label class="f" for="gEmail">אימייל</label><input type="email" id="gEmail" required dir="ltr"></div>
+          <div><label class="f" for="gName">שם</label><input type="text" id="gName"></div>
+          <div><label class="f" for="gRole">תפקיד</label><select id="gRole"><option value="gabbai">גבאי</option><option value="rav">רב</option><option value="admin">מנהל (גם מוסיף גבאים)</option></select></div>
+        </div>
+        <div class="acts"><button class="btn pri" type="submit">הוספה</button></div>
+      </form>
+    </div>
+    <div class="card"><h2>צוות</h2><div id="gList"></div></div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const SYNS=[{id:'merkazi',name:'המרכזי',full:'בית הכנסת המרכזי'},{id:'ner',name:'נר לרגלי',full:'נר לרגלי · כרמי דולב'},{id:'ulpana',name:'אולפנה',full:'אולפנת דולב'}];
+const ROWS=[{id:'erev',l:'מנחה ערב שבת',p:'מנחה',days:[5]},{id:'sh1',l:'שחרית מניין א׳',p:'שחרית',days:[6]},{id:'shm',l:'שחרית מניין מרכזי',p:'שחרית',days:[6]},{id:'sh3',l:'שחרית מניין שלישי (בית הספר)',p:'שחרית',days:[6]},{id:'mg1',l:'מנחה גדולה א׳',p:'מנחה',days:[6]},{id:'mg2',l:'מנחה גדולה ב׳',p:'מנחה',days:[6]},{id:'avot',l:'אבות ובנים – הורים וילדים',p:'אחר',days:[6]},{id:'mk',l:'מנחה קטנה ביום השבת',p:'מנחה',days:[6]},{id:'wm',l:'מנחה בימי חול',p:'מנחה',days:[0,1,2,3,4]},{id:'wa1',l:'ערבית א׳ בימי חול',p:'ערבית',days:[0,1,2,3,4]},{id:'wa2',l:'ערבית ב׳ בימי חול',p:'ערבית',days:[0,1,2,3,4]},{id:'netz',l:'שחרית בנץ – כולל דולב (ביהמ״ד)',p:'שחרית',days:[0,1,2,3,4,5]}];
+{
+const SB_URL='https://zlmgfylxlwybbdqhcbfo.supabase.co',SB_KEY='sb_publishable_85zayzxeSDePDzM3mkzq8Q_iiFH9keV';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)};
+/* dates */
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const satOf=d=>addD(d,(6-d.getDay()+7)%7);
+const nt=t=>{if(!t)return '';const m=String(t).trim().match(/^(\d{1,2})[:.](\d{2})$/);return m?pad(+m[1])+':'+m[2]:''};
+const mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+/* hebrew date */
+const GL=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],GT=['','י','כ','ל','מ','נ','ס','ע','פ','צ'],GH=['','ק','ר','ש','ת'];
+function gem(n){let s='';n%=1000;while(n>=400){s+='ת';n-=400}if(n>=100){s+=GH[Math.floor(n/100)];n%=100}if(n===15)s+='טו';else if(n===16)s+='טז';else{s+=GT[Math.floor(n/10)]+GL[n%10]}return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
+let hebF,hebM;try{hebF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',year:'numeric',month:'numeric'});hebM=new Intl.DateTimeFormat('he-u-ca-hebrew',{month:'long'})}catch(e){}
+function heb(d){if(!hebF)return{day:0,str:''};try{const p=Object.fromEntries(hebF.formatToParts(d).map(x=>[x.type,x.value]));const day=parseInt(p.day),yr=parseInt(p.year);let mn=hebM.format(d).replace(/^ב/,'');return{day,str:gem(day)+' '+mn+' '+gem(yr)}}catch(e){return{day:0,str:''}}}
+const isRC=d=>{const h=heb(d).day;return h===1||h===30};
+
+let sheets=[],dbIds=new Set(),me=null,role=null,draft=null;
+const show=id=>['sLoading','sLogin','sReset','sPending','sApp'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+if(!window.supabase){$('sLoading').innerHTML='<p class="err">לא ניתן לטעון את רכיב ההתחברות. בדקו את החיבור לאינטרנט ורעננו.</p>';throw new Error('no supabase')}
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+
+/* ---------- auth ---------- */
+async function enter(session){
+  me=session?.user||null;$('logout').classList.toggle('hidden',!me);$('who').textContent=me?me.email:'';
+  if(!me){show('sLogin');return}
+  const {data,error}=await sb.rpc('dolev_role');role=error?null:data;
+  if(!role){$('pendEmail').textContent=me.email;show('sPending');return}
+  $('who').textContent=me.email+' · '+({admin:'מנהל',rav:'רב',gabbai:'גבאי'}[role]||'');
+  $('teamTab').classList.toggle('hidden',role!=='admin');
+  show('sApp');await Promise.all([loadMsgs(),loadSheets()]);
+}
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){show('sReset');return}if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')setTimeout(()=>enter(session),0)});
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMsg').textContent='';const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});if(error)$('loginMsg').innerHTML='<span class="err">'+esc(error.message==='Invalid login credentials'?'מייל או סיסמה שגויים':error.message)+'</span>'};
+$('signup').onclick=async()=>{const email=$('lEmail').value.trim(),password=$('lPass').value;if(!email||password.length<6){$('loginMsg').innerHTML='<span class="err">מלאו מייל וסיסמה (לפחות 6 תווים)</span>';return}
+  const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}});
+  $('loginMsg').innerHTML=error?'<span class="err">'+esc(error.message)+'</span>':data.session?'נרשמת!':'נשלח אליכם מייל אישור. אחרי האישור היכנסו כאן, ובקשו מהמנהל להוסיף אתכם כגבאים.'};
+$('forgot').onclick=async()=>{const email=$('lEmail').value.trim();if(!email){$('loginMsg').innerHTML='<span class="err">כתבו קודם את המייל</span>';return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});$('loginMsg').textContent=error?error.message:'נשלח מייל לאיפוס הסיסמה.'};
+$('resetForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('nPass').value});if(error)toast(error.message);else{toast('הסיסמה עודכנה');enter((await sb.auth.getSession()).data.session)}};
+$('logout').onclick=async()=>{if(dirty&&!(await armed($('logout'),'יש שינויים שלא נשמרו – ללחוץ שוב')))return;await sb.auth.signOut()};
+$('recheck').onclick=async()=>enter((await sb.auth.getSession()).data.session);
+
+/* two-tap confirm instead of confirm() */
+function armed(b,label){if(b.dataset.armed==='1'){b.dataset.armed='';b.textContent=b.dataset.orig;return Promise.resolve(true)}b.dataset.orig=b.textContent;b.dataset.armed='1';b.textContent=label;setTimeout(()=>{if(b.dataset.armed==='1'){b.dataset.armed='';b.textContent=b.dataset.orig}},4000);return Promise.resolve(false)}
+
+/* ---------- tabs ---------- */
+$('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+['tMsgs','tSched','tUpload','tTeam'].forEach(id=>$(id).classList.toggle('hidden',id!==({msgs:'tMsgs',sched:'tSched',upload:'tUpload',team:'tTeam'})[b.dataset.t]));
+  if(b.dataset.t==='team')loadTeam()};
+const goTab=t=>$('tabs').querySelector('[data-t="'+t+'"]').click();
+
+/* ---------- messages ---------- */
+let msgs=[],editId=null,kind='gabbaim';
+$('mKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;[...$('mKind').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
+function resetMsgForm(){editId=null;kind='gabbaim';$('mForm').reset();$('mStart').value=ymd(new Date());[...$('mKind').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k==='gabbaim')));$('mFormTitle').textContent='הודעה חדשה';$('mSave').textContent='פרסום ההודעה'}
+$('mReset').onclick=resetMsgForm;
+async function loadMsgs(){const {data,error}=await sb.from('dolev_messages').select('*').order('pinned',{ascending:false}).order('created_at',{ascending:false}).limit(200);if(error){$('mList').innerHTML='<p class="err">'+esc(error.message)+'</p>';return}msgs=data;renderMsgs()}
+function status(m){const k=ymd(new Date());if(m.starts>k)return '<span class="st fut">מתוזמן</span>';if(m.expires&&m.expires<k)return '<span class="st off">הסתיים</span>';return '<span class="st on">מוצג עכשיו</span>'}
+function renderMsgs(){$('mList').innerHTML=msgs.length?msgs.map(m=>'<div class="mi"><div class="k"><span class="'+(m.kind==='rav'?'rav':'')+'">'+(m.kind==='rav'?'דבר הרב':'הודעת הגבאים')+'</span>'+status(m)+(m.pinned?'<span class="st fut">נעוץ</span>':'')+'<span>'+esc(m.starts.split('-').reverse().join('.'))+(m.expires?' – '+esc(m.expires.split('-').reverse().join('.')):'')+'</span></div>'+(m.title?'<h3>'+esc(m.title)+'</h3>':'')+'<div class="b">'+esc(m.body)+'</div><div class="acts" style="margin-top:8px"><button class="btn sm" data-edit="'+esc(m.id)+'">עריכה</button><button class="btn sm" data-delmsg="'+esc(m.id)+'">מחיקה</button></div></div>').join(''):'<p class="note">עדיין אין הודעות.</p>'}
+$('mForm').onsubmit=async e=>{e.preventDefault();const row={kind,title:$('mTitle').value.trim(),body:$('mBody').value.trim(),pinned:$('mPin').checked,starts:$('mStart').value||ymd(new Date()),expires:$('mEnd').value||null,updated_at:new Date().toISOString()};
+  if(!row.body){toast('כתבו את תוכן ההודעה');return}if(row.expires&&row.expires<row.starts){toast('תאריך הסיום לפני תאריך ההתחלה');return}
+  $('mSave').disabled=true;const q=editId?sb.from('dolev_messages').update(row).eq('id',editId):sb.from('dolev_messages').insert(row);const {error}=await q;$('mSave').disabled=false;
+  if(error){toast('השמירה נכשלה: '+error.message);return}toast(editId?'ההודעה עודכנה ✓':'ההודעה פורסמה ✓');resetMsgForm();loadMsgs()};
+$('mList').onclick=async e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-delmsg]');
+  if(ed){const m=msgs.find(x=>x.id===ed.dataset.edit);editId=m.id;kind=m.kind;[...$('mKind').children].forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===kind)));$('mTitle').value=m.title;$('mBody').value=m.body;$('mPin').checked=m.pinned;$('mStart').value=m.starts;$('mEnd').value=m.expires||'';$('mFormTitle').textContent='עריכת הודעה';$('mSave').textContent='שמירת השינויים';$('mForm').scrollIntoView({behavior:'smooth'})}
+  if(dl){if(!(await armed(dl,'ללחוץ שוב למחיקה')))return;const {error}=await sb.from('dolev_messages').delete().eq('id',dl.dataset.delmsg);if(error)toast(error.message);else{toast('נמחקה');loadMsgs()}}};
+
+/* ---------- schedule (baseline data.json + database rows) ---------- */
+let cur=null,synI=0,dirty=false;
+const setDirty=v=>{dirty=v;$('dirty').textContent=v?'יש שינויים שלא נשמרו':'';};
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+async function loadSheets(keepId){
+  const [base,rows]=await Promise.allSettled([fetch('data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()),sb.from('dolev_sheets').select('id,data')]);
+  const by=new Map();(base.value?.sheets||[]).forEach(s=>by.set(s.id,s));dbIds=new Set();
+  if(rows.status==='fulfilled'&&!rows.value.error)rows.value.data.forEach(r=>{by.set(r.id,r.data);dbIds.add(r.id)});
+  sheets=[...by.values()].map(s=>Object.assign({syns:SYNS,rows:ROWS,fixed:[],special:[]},s)).sort((a,b)=>(a.from||a.weeks[0]?.date||'').localeCompare(b.from||b.weeks[0]?.date||''));
+  if(!sheets.length){$('sGrid').innerHTML='<tr><td class="note">אין עדיין לו״ז. העלו תמונה בלשונית „עדכון מתמונה״.</td></tr>';return}
+  const k=ymd(new Date());const pick=keepId&&sheets.find(s=>s.id===keepId)||[...sheets].reverse().find(s=>(s.from||s.weeks[0].date)<=k)||sheets[0];
+  $('sSheet').innerHTML=sheets.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title||s.id)+(dbIds.has(s.id)?'':' (מהקובץ הבסיסי)')+'</option>').join('');
+  $('sSheet').value=pick.id;openSheet(pick.id);
+}
+function openSheet(id){cur=JSON.parse(JSON.stringify(sheets.find(s=>s.id===id)));synI=Math.min(synI,cur.syns.length-1);setDirty(false);renderSched()}
+$('sSheet').onchange=async e=>{if(dirty&&!window.__ok){toast('יש שינויים שלא נשמרו – שמרו קודם או בחרו שוב');window.__ok=true;setTimeout(()=>window.__ok=false,4000);e.target.value=cur.id;return}openSheet(e.target.value)};
+function tIn(v,attrs){return '<input inputmode="numeric" maxlength="5" placeholder="–" value="'+esc(v||'')+'" '+attrs+'>'}
+function renderSched(){
+  $('sSyn').innerHTML=cur.syns.map((s,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===synI)+'">'+esc(s.name)+'</button>').join('');
+  const W=cur.weeks;
+  let h='<thead><tr><th>פרשה</th>'+W.map((w,i)=>'<th><input class="p" data-w="'+i+'" data-f="parasha" value="'+esc(w.parasha)+'" aria-label="פרשה"></th>').join('')+'</tr>'+
+   '<tr><th>תאריך השבת</th>'+W.map((w,i)=>'<th><input type="date" data-w="'+i+'" data-f="date" value="'+esc(w.date)+'" aria-label="תאריך"></th>').join('')+'</tr></thead><tbody>'+
+   '<tr class="sh"><td>הדלקת נרות</td>'+W.map((w,i)=>'<td>'+tIn(w.candles,'data-w="'+i+'" data-f="candles" aria-label="הדלקת נרות"')+'</td>').join('')+'</tr>'+
+   '<tr class="sh"><td>צאת השבת</td>'+W.map((w,i)=>'<td>'+tIn(w.havdala,'data-w="'+i+'" data-f="havdala" aria-label="צאת השבת"')+'</td>').join('')+'</tr>'+
+   cur.rows.map(r=>'<tr><td>'+esc(r.l)+'</td>'+W.map((w,i)=>'<td>'+tIn((w.t[r.id]||[])[synI],'data-w="'+i+'" data-r="'+esc(r.id)+'" aria-label="'+esc(r.l)+'"')+'</td>').join('')+'</tr>').join('')+
+   '<tr><td></td>'+W.map((w,i)=>'<td><button class="btn sm" data-rmw="'+i+'">הסרה</button></td>').join('')+'</tr></tbody>';
+  $('sGrid').innerHTML=h;
+  $('sFixed').innerHTML=(cur.fixed||[]).map((f,i)=>'<div class="fxr"><input class="wide" type="text" data-fx="'+i+'" data-k="l" value="'+esc(f.l)+'" aria-label="שם"><select data-fx="'+i+'" data-k="syn" aria-label="בית כנסת">'+cur.syns.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===f.syn?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input type="text" data-fx="'+i+'" data-k="times" value="'+esc((f.times||[]).join(', '))+'" placeholder="שעות" aria-label="שעות" dir="ltr"><input type="text" data-fx="'+i+'" data-k="note" value="'+esc(f.note||'')+'" placeholder="הערה" aria-label="הערה"><button class="btn sm" data-rmf="'+i+'">הסרה</button>'+
+    '<span class="note wide">ב-ה׳ '+'<input style="width:5rem;display:inline-block;min-height:36px" data-fx="'+i+'" data-k="monthu" value="'+esc(f.monthu||'')+'" placeholder="שני/חמישי" aria-label="שני וחמישי" dir="ltr"> ר״ח <input style="width:5rem;display:inline-block;min-height:36px" data-fx="'+i+'" data-k="rc" value="'+esc(f.rc||'')+'" placeholder="ר״ח" aria-label="ראש חודש" dir="ltr"> ימים: '+esc(dayLabel(f.days))+'</span></div>').join('')||'<p class="note">אין זמנים קבועים</p>';
+  $('sJson').value=JSON.stringify(cur,null,1);
+  $('sDelete').classList.toggle('hidden',!dbIds.has(cur.id));
+}
+const DL=['א','ב','ג','ד','ה','ו','ש'];const dayLabel=d=>(d||[]).map(x=>DL[x]).join(',');
+$('sSyn').onclick=e=>{const b=e.target.closest('button');if(!b)return;synI=+b.dataset.i;renderSched()};
+$('sGrid').addEventListener('change',e=>{const el=e.target,i=+el.dataset.w,w=cur.weeks[i];if(!w)return;
+  if(el.dataset.r){const v=nt(el.value);el.classList.toggle('bad',!!el.value.trim()&&!v);if(el.value.trim()&&!v)return;el.value=v;const a=w.t[el.dataset.r]||cur.syns.map(()=>'');while(a.length<cur.syns.length)a.push('');a[synI]=v;w.t[el.dataset.r]=a}
+  else if(el.dataset.f==='candles'||el.dataset.f==='havdala'){const v=nt(el.value);el.classList.toggle('bad',!!el.value.trim()&&!v);if(el.value.trim()&&!v)return;el.value=v;w[el.dataset.f]=v}
+  else w[el.dataset.f]=el.value.trim();
+  if(el.dataset.f==='date')el.classList.toggle('bad',parse(el.value).getDay()!==6);
+  setDirty(true);$('sJson').value=JSON.stringify(cur,null,1)});
+$('sGrid').addEventListener('click',async e=>{const b=e.target.closest('[data-rmw]');if(!b)return;if(!(await armed(b,'בטוח?')))return;cur.weeks.splice(+b.dataset.rmw,1);setDirty(true);renderSched()});
+$('addWeek').onclick=()=>{const last=cur.weeks[cur.weeks.length-1];const d=last?ymd(addD(parse(last.date),7)):ymd(satOf(new Date()));cur.weeks.push({date:d,parasha:'',candles:'',havdala:'',t:Object.fromEntries(cur.rows.map(r=>[r.id,cur.syns.map(()=>'')]))});setDirty(true);renderSched();const s=$('sGrid').closest('.scroll');s.scrollLeft=-s.scrollWidth};
+$('sFixed').addEventListener('change',e=>{const el=e.target,f=cur.fixed[+el.dataset.fx];if(!f)return;const k=el.dataset.k,v=el.value.trim();
+  if(k==='times'){const ts=v?v.split(/[,،\s]+/).map(nt):[];if(ts.some(x=>!x)){el.style.borderColor='var(--bad)';return}el.style.borderColor='';f.times=ts}
+  else if(k==='monthu'||k==='rc'){if(v&&!nt(v)){el.style.borderColor='var(--bad)';return}el.style.borderColor='';if(v)f[k]=nt(v);else delete f[k]}
+  else if(k==='note'){if(v)f.note=v;else delete f.note}else f[k]=v;
+  setDirty(true);$('sJson').value=JSON.stringify(cur,null,1)});
+$('sFixed').addEventListener('click',async e=>{const b=e.target.closest('[data-rmf]');if(!b)return;if(!(await armed(b,'בטוח?')))return;cur.fixed.splice(+b.dataset.rmf,1);setDirty(true);renderSched()});
+$('addFixed').onclick=()=>{cur.fixed.push({id:'f-'+Date.now().toString(36),syn:cur.syns[0].id,p:'שחרית',l:'שחרית',times:[],days:[0,1,2,3,4]});setDirty(true);renderSched()};
+$('sApplyJson').onclick=()=>{try{const v=JSON.parse($('sJson').value);const errs=validate(v);v.id=cur.id;cur=v;setDirty(true);renderSched();toast(errs.length?errs[0]:'עודכן – לא לשכוח לשמור')}catch(err){toast('ה-JSON לא תקין')}};
+async function saveSheet(s){const errs=validate(s);if(errs.length)throw new Error(errs[0]);s.updated=ymd(new Date());s.weeks.sort((a,b)=>a.date.localeCompare(b.date));const {error}=await sb.from('dolev_sheets').upsert({id:s.id,data:JSON.parse(JSON.stringify(s)),updated_at:new Date().toISOString(),updated_by:me.id});if(error)throw error}
+$('sSave').onclick=async()=>{const b=$('sSave');b.disabled=true;try{await saveSheet(cur);setDirty(false);toast('נשמר ופורסם ✓');await loadSheets(cur.id)}catch(err){toast('השמירה נכשלה: '+(err.message||err))}b.disabled=false};
+$('sDelete').onclick=async()=>{const b=$('sDelete');if(!(await armed(b,'ללחוץ שוב – החודש יימחק מהשרת')))return;const {error}=await sb.from('dolev_sheets').delete().eq('id',cur.id);if(error)toast(error.message);else{toast('נמחק');loadSheets()}};
+
+/* ---------- upload: photo / PDF read by Claude on the server ---------- */
+function saturdays(){const out=[];let d=satOf(today());d=addD(d,-35);for(let i=0;i<40;i++){out.push(ymd(d)+' = '+heb(d).str);d=addD(d,7)}return out.join('\n')}
+function buildPrompt(){
+  const ex=sheets[sheets.length-1];
+  const example={id:'5787-shevat',title:'שבט תשפ״ז',from:'2027-01-09',to:'2027-02-07',syns:ex.syns,rows:ex.rows,weeks:ex.weeks.slice(0,1),fixed:ex.fixed.slice(0,3),special:(sheets.find(x=>x.special&&x.special.length)||{special:[]}).special};
+  return 'The attached images or PDF are photos/scans of a monthly prayer-times sheet ("זמני תפילות") of the Dolev community. Photos may be rotated 90° or skewed: read them carefully.\n'+
+  'Return ONLY one JSON object (no prose, no code fences) in exactly the format of this example, which encodes a previous month:\n'+JSON.stringify(example)+'\n\n'+
+  'Rules:\n- syns: the synagogue columns (map to ids merkazi=מרכזי, ner=נר לרגלי, ulpana=אולפנה; add a new short latin id only for a new column).\n'+
+  '- rows: one per row of the weekly table, in sheet order; keep the example ids when the row has the same meaning; p is one of שחרית/מנחה/ערבית/אחר; days = weekdays it applies to (0=Sunday … 5=Friday, 6=Shabbat). Rows marked as weekdays "in the week before Shabbat" use [0,1,2,3,4]; a weekday netz shacharit uses [0,1,2,3,4,5].\n'+
+  '- weeks: one per parasha column; date = the Gregorian date (YYYY-MM-DD) of that Shabbat; candles = כניסת שבת, havdala = צאת השבת; t maps every row id to an array of times in syns order, "" where the cell is empty or dashes. Times as HH:MM.\n'+
+  '- fixed: the table of fixed weekday times (זמנים קבועים), with exceptions as monthu (Monday/Thursday time), rc (Rosh Chodesh time), rcDays, note.\n'+
+  '- special: fasts or holidays with their own table, with the Gregorian date.\n'+
+  '- id: "<hebrew year number>-<month in latin>", title: Hebrew month and year as printed, from/to: Gregorian dates of the 1st and last day of that Hebrew month.\n'+
+  'Use this list of Shabbat dates with their Hebrew dates to pick each date:\n'+saturdays()+'\nNever guess a time you cannot read: put "" and the app will show a dash.'}
+function parseJSON(t){t=String(t).replace(/^```(json)?/m,'').replace(/```\s*$/m,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+function validate(s){
+  const errs=[];if(!s||!Array.isArray(s.weeks)||!s.weeks.length)throw new Error('לא זוהו שבתות בדף');
+  s.syns=Array.isArray(s.syns)&&s.syns.length?s.syns:SYNS;s.rows=Array.isArray(s.rows)&&s.rows.length?s.rows:ROWS;s.fixed=s.fixed||[];s.special=s.special||[];
+  s.rows.forEach(r=>{if(!Array.isArray(r.days))r.days=[6]});s.fixed.forEach(f=>{f.times=(f.times||[]).map(nt).filter(Boolean);if(!Array.isArray(f.days))f.days=[0,1,2,3,4]});
+  s.weeks.forEach(w=>{w.candles=nt(w.candles);w.havdala=nt(w.havdala);w.t=w.t||{};Object.keys(w.t).forEach(k=>w.t[k]=(w.t[k]||[]).map(nt));if(!/^\d{4}-\d\d-\d\d$/.test(w.date||'')||parse(w.date).getDay()!==6)errs.push('התאריך של פרשת '+(w.parasha||'?')+' אינו שבת — יש לתקן')});
+  s.id=String(s.id||('sheet-'+s.weeks[0].date)).replace(/[^\w-]/g,'');s.title=s.title||'לו״ז חדש';s.from=s.from||ymd(addD(parse(s.weeks[0].date),-6));s.updated=ymd(new Date());
+  return errs}
+function renderPreview(errs){
+  const s=draft;let h='<div class="card" style="margin-top:12px"><h3>בדיקה לפני פרסום · '+esc(s.title)+'</h3>'+(errs.length?'<p class="err">'+errs.map(esc).join('<br>')+'</p>':'<p class="note">השוו לדף המקורי. אפשר לתקן תאריכים כאן, ושאר הזמנים בעריכה מתקדמת.</p>');
+  h+=s.weeks.map((w,i)=>'<div class="pw"><input type="date" data-wd="'+i+'" value="'+esc(w.date)+'" aria-label="תאריך שבת"><span><b>'+esc(w.parasha)+'</b> · נרות '+esc(w.candles)+' · צאת '+esc(w.havdala)+' <span class="note">'+esc(heb(parse(w.date)).str)+'</span></span></div>').join('');
+  h+='<div class="scroll" style="margin-top:8px"><table><thead><tr><th></th>'+s.weeks.map(w=>'<th>'+esc(w.parasha)+'</th>').join('')+'</tr></thead><tbody>'+s.rows.map(r=>'<tr><td>'+esc(r.l)+'</td>'+s.weeks.map(w=>'<td>'+esc((w.t[r.id]||[]).filter(Boolean).join(' / ')||'–')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+  h+='<p class="note">'+esc(s.fixed.length)+' זמנים קבועים · '+esc(s.special.length)+' ימים מיוחדים</p>';
+  h+='<details><summary class="btn" style="margin:6px 0">עריכה מתקדמת</summary><textarea id="draftJson" aria-label="JSON">'+esc(JSON.stringify(s,null,1))+'</textarea><button class="btn" id="applyJson">החלת השינויים</button></details>';
+  h+='<div class="acts"><button class="btn pri" id="publish">פרסום לכולם</button><button class="btn" id="cancelDraft">ביטול</button></div></div>';
+  $('upPreview').innerHTML=h;
+}
+
+function upStatus(msg,pct,err){$('upStatus').innerHTML=(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':'')+'<p class="'+(err?'err':'note')+'">'+esc(msg)+'</p>'}
+async function toJpeg(f,max=2000){const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+const b64=async blob=>{const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)};
+$('upFile').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;$('upPreview').innerHTML='';
+  try{
+    upStatus('מכין את הקבצים…',10);const blocks=[];
+    for(const f of files.slice(0,6)){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))blocks.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(f)}});else blocks.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(await toJpeg(f))}})}
+    upStatus('קורא את הטבלה… (חצי דקה עד דקה)',30);let pct=30;const tk=setInterval(()=>{pct=Math.min(92,pct+2);const i=document.querySelector('#upStatus .prog i');if(i)i.style.width=pct+'%'},1500);
+    let res;try{res=await sb.functions.invoke('dolev-extract',{body:{blocks,prompt:buildPrompt()}})}finally{clearInterval(tk)}
+    if(res.error){let m=res.error.message;try{const j=await res.error.context.json();m=j.error||m}catch(_){}throw new Error(m==='missing_key'?'עוד לא הוגדר בשרת מפתח Claude (ANTHROPIC_API_KEY)':m==='not_gabbai'?'החשבון אינו מוגדר כגבאי':m)}
+    draft=parseJSON(res.data.text);const errs=validate(draft);upStatus('זוהו '+draft.weeks.length+' שבתות. בדקו מול הדף ופרסמו.',100);renderPreview(errs);
+  }catch(err){draft=null;upStatus('לא הצלחתי לקרוא את הדף: '+(err?.message||err)+'. נסו צילום ישר וחד יותר.',null,true)}
+};
+document.addEventListener('change',e=>{if(e.target.dataset?.wd!=null&&draft){draft.weeks[+e.target.dataset.wd].date=e.target.value;renderPreview(validate(draft))}});
+document.addEventListener('click',async e=>{const id=e.target.id;
+  if(id==='applyJson'){try{draft=JSON.parse($('draftJson').value);renderPreview(validate(draft));toast('עודכן')}catch(err){toast('ה-JSON לא תקין')}}
+  else if(id==='cancelDraft'){draft=null;$('upPreview').innerHTML='';$('upStatus').innerHTML=''}
+  else if(id==='publish'&&draft){e.target.disabled=true;try{await saveSheet(draft);toast('פורסם ✓');const sid=draft.id;draft=null;$('upPreview').innerHTML='';upStatus('הלו״ז החדש פורסם. אפשר לתקן פרטים בעריכת הלו״ז.',null);await loadSheets(sid);goTab('sched')}catch(err){e.target.disabled=false;toast('הפרסום נכשל: '+(err.message||err))}}});
+
+/* ---------- team (admin) ---------- */
+async function loadTeam(){const {data,error}=await sb.rpc('dolev_list_gabbaim');if(error){$('gList').innerHTML='<p class="err">'+esc(error.message)+'</p>';return}
+  $('gList').innerHTML=data.map(g=>'<div class="fxr" style="grid-template-columns:minmax(0,1fr) auto auto"><span><b>'+esc(g.name||'—')+'</b> <span class="note" dir="ltr">'+esc(g.email)+'</span></span><span class="note">'+({admin:'מנהל',rav:'רב',gabbai:'גבאי'}[g.role]||'')+'</span>'+(g.user_id===me.id?'<span></span>':'<button class="btn sm" data-rmg="'+esc(g.user_id)+'">הסרה</button>')+'</div>').join('')}
+$('gForm').onsubmit=async e=>{e.preventDefault();const {data,error}=await sb.rpc('dolev_add_gabbai',{p_email:$('gEmail').value.trim(),p_name:$('gName').value.trim(),p_role:$('gRole').value});
+  if(error)toast(error.message);else if(data==='no_account')toast('למייל הזה אין עדיין חשבון – שיירשם קודם בדף הזה');else{toast('נוסף ✓');$('gForm').reset();loadTeam()}};
+$('gList').onclick=async e=>{const b=e.target.closest('[data-rmg]');if(!b)return;if(!(await armed(b,'ללחוץ שוב')))return;const {error}=await sb.rpc('dolev_remove_gabbai',{p_user:b.dataset.rmg});if(error)toast(error.message);else loadTeam()};
+
+resetMsgForm();
+}
+</script>
+</body>
+</html>
