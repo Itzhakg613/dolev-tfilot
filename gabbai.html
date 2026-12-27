@@ -355,7 +355,7 @@ $('upFile').onchange=async e=>{
     for(const f of files.slice(0,6)){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))blocks.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64(f)}});else blocks.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(await toJpeg(f))}})}
     upStatus('קורא את הטבלה… (חצי דקה עד דקה)',30);let pct=30;const tk=setInterval(()=>{pct=Math.min(92,pct+2);const i=document.querySelector('#upStatus .prog i');if(i)i.style.width=pct+'%'},1500);
     let res;try{res=await sb.functions.invoke('dolev-extract',{body:{blocks,prompt:buildPrompt()}})}finally{clearInterval(tk)}
-    if(res.error){let m=res.error.message;try{const j=await res.error.context.json();m=j.error||m}catch(_){}throw new Error(m==='missing_key'?'עוד לא הוגדר בשרת מפתח Claude (ANTHROPIC_API_KEY)':m==='not_gabbai'?'החשבון אינו מוגדר כגבאי':m)}
+    if(res.error){let m=res.error.message;try{const j=await res.error.context.json();m=j.error||m}catch(_){}throw new Error(m==='missing_key'?'עוד לא הוגדר בשרת מפתח Gemini (GEMINI_API_KEY)':/quota|RESOURCE_EXHAUSTED|429/i.test(m)?'הגעתם למכסה החינמית של היום – נסו שוב מחר':m==='not_gabbai'?'החשבון אינו מוגדר כגבאי':m)}
     draft=parseJSON(res.data.text);const errs=validate(draft);upStatus('זוהו '+draft.weeks.length+' שבתות. בדקו מול הדף ופרסמו.',100);renderPreview(errs);
   }catch(err){draft=null;upStatus('לא הצלחתי לקרוא את הדף: '+(err?.message||err)+'. נסו צילום ישר וחד יותר.',null,true)}
 };
