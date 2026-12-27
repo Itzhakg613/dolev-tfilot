@@ -16,7 +16,7 @@ Les données sont dans Supabase (projet Tzofe, tables `dolev_*`) : tout le monde
    Lien gabbaïm : `https://itzhakg613.github.io/dolev-tfilot/gabbai.html`
 
 ## À faire une fois dans Supabase (projet Tzofe)
-1. **Lecture des photos/PDF (gratuit, Google Gemini)** : créer une clé sur https://aistudio.google.com/apikey, puis Edge Functions → Secrets → ajouter `GEMINI_API_KEY`. Sans ça, tout marche sauf « עדכון מתמונה ». Modèle utilisé : `gemini-2.5-flash` (secret optionnel `GEMINI_MODEL` pour en changer).
+1. **Lecture des photos/PDF (gratuit, Google Gemini)** : créer une clé sur https://aistudio.google.com/apikey, puis Edge Functions → Secrets → ajouter `GEMINI_API_KEY`. Sans ça, tout marche sauf « עדכון מתמונה ». Modèles essayés dans l'ordre : `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` (secret optionnel `GEMINI_MODEL` pour en imposer un).
 2. **Liens des e-mails** (confirmation d'inscription, mot de passe oublié) : Authentication → URL Configuration → Redirect URLs → ajouter `https://itzhakg613.github.io/dolev-tfilot/gabbai.html`.
 
 ## Ajouter un gabbaï
